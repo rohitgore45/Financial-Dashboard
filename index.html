@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Financial Analysis &amp; Planning Dashboard</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+</head>
+<body>
+  <!-- Initial Loading Animation -->
+  <div id="appLoader" class="app-loader" role="status" aria-label="Loading Financial Dashboard">
+    <div class="loader-spinner"></div>
+    <div style="font-weight: 700; letter-spacing: 0.02em;">Initializing Financial Models…</div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <img src="assets/logo.png" alt="Dashboard Logo" class="brand-logo" />
+        <div>
+          <div class="brand-title">FinPlan Pro</div>
+          <div class="brand-subtitle">Business Financials</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Analytics</div>
+        <button class="nav-item active" data-tab="overview">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard Overview</span>
+        </button>
+        <button class="nav-item" data-tab="cost-of-capital">
+          <i class="fa-solid fa-scale-balanced"></i>
+          <span>Cost of Capital</span>
+        </button>
+        <button class="nav-item" data-tab="capital-budgeting">
+          <i class="fa-solid fa-sack-dollar"></i>
+          <span>Capital Budgeting</span>
+        </button>
+        <button class="nav-item" data-tab="working-capital">
+          <i class="fa-solid fa-arrows-spin"></i>
+          <span>Working Capital</span>
+        </button>
+
+        <div class="nav-section-label">Strategy &amp; Governance</div>
+        <button class="nav-item" data-tab="sustainability">
+          <i class="fa-solid fa-leaf"></i>
+          <span>Business Sustainability</span>
+        </button>
+
+        <div class="nav-section-label">Workspace</div>
+        <button class="nav-item" data-tab="projects">
+          <i class="fa-solid fa-folder-open"></i>
+          <span>Saved Projects</span>
+        </button>
+        <button class="nav-item" data-tab="reports">
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+          <span>Reports &amp; Export</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div><strong>Academic &amp; SME Edition</strong></div>
+        <div style="margin-top:3px;">Real-time INR financial engine with LocalStorage persistence.</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="main-wrapper">
+      <!-- Top Navigation -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <img src="assets/logo.png" alt="Logo" class="topbar-logo-mini" />
+          <div class="active-project-pill">
+            <span id="topbarProjectName" class="active-project-name">EcoPack Solutions</span>
+            <span id="topbarDemoBadge" class="demo-pill">Hypothetical Sample</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <select id="topbarCurrencySelect" class="topbar-select" aria-label="Currency Selector" title="Display Currency">
+            <option value="INR">INR (₹)</option>
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+          </select>
+
+          <button id="themeToggleBtn" class="icon-btn" aria-label="Toggle Dark or Light Mode" title="Toggle Dark/Light Theme">
+            <i id="themeToggleIcon" class="fa-solid fa-sun"></i>
+          </button>
+
+          <button id="notifToggleBtn" class="icon-btn" aria-label="Financial Notifications" title="Financial Alerts">
+            <i class="fa-regular fa-bell"></i>
+            <span id="notifCountBadge" class="notif-badge">0</span>
+          </button>
+
+          <div class="user-chip">
+            <div id="topbarUserAvatar" class="user-avatar">AM</div>
+            <div class="user-meta">
+              <strong id="topbarUserName">Aarav Mehta</strong>
+              <span id="topbarUserRole">Financial Analyst</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Notifications Popover -->
+      <div id="notifDropdown" class="notif-dropdown" role="region" aria-label="Financial Notifications">
+        <div class="notif-header">
+          <span>Financial Diagnostics</span>
+          <button id="closeNotifBtn" class="btn btn-sm btn-outline">Close</button>
+        </div>
+        <div id="notifList" class="notif-list"></div>
+      </div>
+
+      <!-- Main Workspace Area -->
+      <main class="content-area">
+
+        <!-- =========================================================
+             TAB 1: DASHBOARD OVERVIEW
+             ========================================================= -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="page-header">
+            <div>
+              <h1>Business Financial Analysis &amp; Planning Dashboard</h1>
+              <p>Unified executive overview of Cost of Capital, Capital Budgeting, Working Capital, and Feasibility.</p>
+            </div>
+            <div class="header-actions">
+              <button id="btnLoadSampleData" class="btn btn-cyan">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Load Sample Data
+              </button>
+              <button id="btnQuickSave" class="btn btn-primary">
+                <i class="fa-solid fa-floppy-disk"></i> Save Project
+              </button>
+            </div>
+          </div>
+
+          <!-- 6 Summary KPI Cards -->
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Investment Required</span>
+                <div class="kpi-icon"><i class="fa-solid fa-coins"></i></div>
+              </div>
+              <div id="kpiInvestment" class="kpi-value" data-animate-value>₹10,00,000</div>
+              <div class="kpi-meta">
+                <span id="kpiDurationLabel">5-Year Horizon</span>
+                <span class="formula-chip">Initial Outlay (CF₀)</span>
+              </div>
+            </div>
+
+            <div class="card kpi-card purple">
+              <div class="kpi-top">
+                <span class="kpi-label">WACC</span>
+                <div class="kpi-icon"><i class="fa-solid fa-percent"></i></div>
+              </div>
+              <div id="kpiWacc" class="kpi-value">12.60%</div>
+              <div class="kpi-meta">
+                <span id="kpiCapMixMeta">60% Eq / 40% Debt</span>
+                <span class="formula-chip">Σ(Wᵢ × Kᵢ)</span>
+              </div>
+            </div>
+
+            <div class="card kpi-card green">
+              <div class="kpi-top">
+                <span class="kpi-label">Net Present Value (NPV)</span>
+                <div class="kpi-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+              </div>
+              <div id="kpiNpv" class="kpi-value">₹0</div>
+              <div class="kpi-meta">
+                <span id="kpiPiMeta">PI: —</span>
+                <span class="formula-chip">Σ PV − I₀</span>
+              </div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Internal Rate of Return (IRR)</span>
+                <div class="kpi-icon"><i class="fa-solid fa-chart-line"></i></div>
+              </div>
+              <div id="kpiIrr" class="kpi-value">—</div>
+              <div class="kpi-meta">
+                <span id="kpiIrrHurdleMeta">Hurdle: —</span>
+                <span class="formula-chip">NPV(r) = 0</span>
+              </div>
+            </div>
+
+            <div class="card kpi-card amber">
+              <div class="kpi-top">
+                <span class="kpi-label">Working Capital Req.</span>
+                <div class="kpi-icon"><i class="fa-solid fa-wallet"></i></div>
+              </div>
+              <div id="kpiNwc" class="kpi-value">₹0</div>
+              <div class="kpi-meta">
+                <span id="kpiCurrentRatioMeta">CR: —</span>
+                <span class="formula-chip">CA − CL</span>
+              </div>
+            </div>
+
+            <div class="card kpi-card green">
+              <div class="kpi-top">
+                <span class="kpi-label">Project Feasibility Status</span>
+                <div class="kpi-icon"><i class="fa-solid fa-shield-check"></i></div>
+              </div>
+              <div id="kpiFeasibility" class="kpi-value" style="font-size:1.18rem;">—</div>
+              <div class="kpi-meta">
+                <span id="kpiFeasibilityScore">—</span>
+                <span class="formula-chip">6-Metric Verdict</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project Templates -->
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Project Templates &amp; Hypothetical Demonstration Data</h2>
+                <p class="card-subtitle">All pre-loaded figures are hypothetical scenarios designed for academic &amp; business planning demonstration.</p>
+              </div>
+            </div>
+            <div class="template-grid">
+              <div class="template-card">
+                <div>
+                  <span class="badge badge-info" style="margin-bottom:8px;">Template 1: My Startup, My Numbers</span>
+                  <h4>EcoPack Solutions — Sustainable Packaging Startup</h4>
+                  <p>Hypothetical Indian manufacturing startup with ₹10,00,000 initial investment (₹6,00,000 Equity + ₹4,00,000 Debt), 5-year varying cash flows, and startup working capital cycle.</p>
+                </div>
+                <button id="btnLoadTemplateStartup" class="btn btn-outline btn-sm">
+                  <i class="fa-solid fa-rocket"></i> Load Startup Template
+                </button>
+              </div>
+
+              <div class="template-card">
+                <div>
+                  <span class="badge badge-success" style="margin-bottom:8px;">Template 2: Indian Family Business / SME</span>
+                  <h4>Sharma Family Foods — Food Processing SME</h4>
+                  <p>Hypothetical family-owned Indian SME with Equity, Retained Earnings, Preference Shares, Redeemable Debentures, 6-year expansion capex, and full RM/WIP/FG inventory data.</p>
+                </div>
+                <button id="btnLoadTemplateSME" class="btn btn-outline btn-sm">
+                  <i class="fa-solid fa-industry"></i> Load Indian SME Template
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Business Profile Form -->
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Business Profile</h2>
+                <p class="card-subtitle">Shared across all three financial modules and executive reports.</p>
+              </div>
+              <span id="profileDemoNotice" class="badge badge-info">Hypothetical Demonstration Data</span>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="profBusinessName">Business Name</label>
+                <input id="profBusinessName" type="text" placeholder="e.g., EcoPack Solutions" />
+              </div>
+              <div class="form-group">
+                <label for="profBusinessType">Business Type</label>
+                <input id="profBusinessType" type="text" placeholder="e.g., Manufacturing Startup" />
+              </div>
+              <div class="form-group">
+                <label for="profIndustry">Industry</label>
+                <input id="profIndustry" type="text" placeholder="e.g., Sustainable Packaging" />
+              </div>
+              <div class="form-group">
+                <label for="profLocation">Business Location</label>
+                <input id="profLocation" type="text" placeholder="e.g., Pune, Maharashtra" />
+              </div>
+              <div class="form-group">
+                <label for="profDuration">Project Duration (Years)</label>
+                <input id="profDuration" type="number" min="1" max="20" step="1" />
+              </div>
+              <div class="form-group">
+                <label for="profInitialInvestment">Initial Investment</label>
+                <input id="profInitialInvestment" type="number" min="1" step="1000" />
+              </div>
+              <div class="form-group full">
+                <label for="profDescription">Business Description</label>
+                <textarea id="profDescription" rows="2" placeholder="Describe the business model, product line, and investment goal..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 Overview Financial Charts -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">1. Revenue vs Expenses</h3>
+                  <p class="card-subtitle">Annual projected cash inflows vs operating expenses</p>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="overviewRevenueExpenseChart"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">2. Cash Flow Projection</h3>
+                  <p class="card-subtitle">Nominal net cash flows vs discounted present values</p>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="overviewCashFlowChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">3. Capital Structure</h3>
+                  <p class="card-subtitle">Equity, Preference &amp; Debt proportions</p>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="overviewCapitalStructureChart"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">4. Working Capital Distribution</h3>
+                  <p class="card-subtitle">Current asset breakdown across operations</p>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="overviewWorkingCapitalChart"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">5. Investment Returns</h3>
+                  <p class="card-subtitle">Outlay vs total inflows, PV &amp; NPV</p>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="overviewInvestmentReturnsChart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 2: MODULE 1 — COST OF CAPITAL
+             ========================================================= -->
+        <section id="tab-cost-of-capital" class="tab-panel">
+          <div class="page-header">
+            <div>
+              <h1>Module 1: Estimation of Cost of Capital</h1>
+              <p>Compute individual component costs (Ke, Kp, Kd) and Weighted Average Cost of Capital (WACC).</p>
+            </div>
+            <div class="header-actions">
+              <button id="btnAddCapitalSource" class="btn btn-primary">
+                <i class="fa-solid fa-plus"></i> Add Financing Source
+              </button>
+            </div>
+          </div>
+
+          <div id="waccErrors" class="alert-box danger" style="display:none;"></div>
+
+          <!-- Add / Configure Financing Source Card -->
+          <div id="sourceFormCard" class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <h2 id="sourceFormTitle" class="card-title">Add Source of Finance</h2>
+                <p class="card-subtitle">Select Equity, Preference, or Debt financing and enter market/cost parameters.</p>
+              </div>
+              <span id="sourceFormulaBadge" class="formula-chip">Ke = (D1 / P0) + g</span>
+            </div>
+
+            <div class="form-grid" style="margin-bottom:14px;">
+              <div class="form-group">
+                <label for="srcCategorySelect">Capital Category</label>
+                <select id="srcCategorySelect">
+                  <option value="Equity">Equity Capital</option>
+                  <option value="Preference">Preference Capital</option>
+                  <option value="Debt">Debt Capital</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="srcTypeSelect">Financing Source</label>
+                <select id="srcTypeSelect"></select>
+              </div>
+              <div class="form-group">
+                <label for="srcAmountInput">Capital Amount</label>
+                <input id="srcAmountInput" type="number" min="0" step="1000" value="200000" />
+              </div>
+            </div>
+
+            <!-- Dynamic Category Fields -->
+            <div id="srcDynamicFields" class="form-grid"></div>
+
+            <div style="margin-top:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+              <div id="srcLivePreview" class="badge badge-info">Estimated Component Cost: —</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="btnCancelSourceEdit" class="btn btn-outline" style="display:none;">
+                  <i class="fa-solid fa-xmark"></i> Cancel Edit
+                </button>
+                <button id="btnCommitCapitalSource" class="btn btn-cyan">
+                  <i class="fa-solid fa-circle-plus"></i> Add to Capital Structure
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Capital Structure Table -->
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Capital Structure Table</h2>
+                <p class="card-subtitle">Edit amounts inline or remove sources to inspect real-time WACC impact.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Source</th>
+                    <th>Category</th>
+                    <th class="num">Amount</th>
+                    <th class="num">Weight (%)</th>
+                    <th class="num">Component Cost (%)</th>
+                    <th class="num">Weighted Cost (%)</th>
+                    <th>Formula Reference</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="capitalStructureBody"></tbody>
+                <tfoot id="capitalStructureFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- WACC Summary + Doughnut Chart + Interpretation -->
+          <div class="grid-asymmetric">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">WACC Calculator Summary</h2>
+                  <p class="card-subtitle">WACC = (We × Ke) + (Wp × Kp) + (Wd × Kd)</p>
+                </div>
+                <span class="formula-chip">WACC = Σ(Wᵢ × Kᵢ)</span>
+              </div>
+
+              <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); margin-bottom:16px;">
+                <div class="card kpi-card" style="padding:14px;">
+                  <div class="kpi-label">Total Capital</div>
+                  <div id="waccTotalCapital" class="kpi-value" style="font-size:1.22rem;">—</div>
+                </div>
+                <div class="card kpi-card purple" style="padding:14px;">
+                  <div class="kpi-label">Final WACC</div>
+                  <div id="waccFinalPercent" class="kpi-value" style="font-size:1.22rem;">—</div>
+                </div>
+                <div class="card kpi-card green" style="padding:14px;">
+                  <div class="kpi-label">Equity (We | Ke)</div>
+                  <div id="waccEqSummary" class="kpi-value" style="font-size:1.05rem;">—</div>
+                </div>
+                <div class="card kpi-card" style="padding:14px;">
+                  <div class="kpi-label">Preference (Wp | Kp)</div>
+                  <div id="waccPrefSummary" class="kpi-value" style="font-size:1.05rem;">—</div>
+                </div>
+                <div class="card kpi-card amber" style="padding:14px;">
+                  <div class="kpi-label">Debt (Wd | Kd)</div>
+                  <div id="waccDebtSummary" class="kpi-value" style="font-size:1.05rem;">—</div>
+                </div>
+              </div>
+
+              <div id="waccInterpretationBox" class="alert-box info"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Capital Structure Mix</h3>
+                  <p class="card-subtitle">Proportion of financing sources</p>
+                </div>
+              </div>
+              <div class="chart-box tall"><canvas id="waccDoughnutChart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 3: MODULE 2 — CAPITAL BUDGETING
+             ========================================================= -->
+        <section id="tab-capital-budgeting" class="tab-panel">
+          <div class="page-header">
+            <div>
+              <h1>Module 2: Capital Budgeting</h1>
+              <p>Evaluate long-term investments using Payback, ARR, Discounted Payback, NPV, IRR, and PI.</p>
+            </div>
+            <div class="header-actions">
+              <button id="btnSyncWaccToDiscount" class="btn btn-outline">
+                <i class="fa-solid fa-link"></i> Use WACC as Discount Rate
+              </button>
+            </div>
+          </div>
+
+          <div id="cbErrors" class="alert-box danger" style="display:none;"></div>
+
+          <!-- Project Investment Details Form -->
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Project Investment Details</h2>
+                <p class="card-subtitle">Adjust duration (1–20 years) to dynamically update the yearly cash flow schedule.</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="cbProjectName">Project Name</label>
+                <input id="cbProjectName" type="text" />
+              </div>
+              <div class="form-group">
+                <label for="cbInitialInvestment">Initial Investment (CF₀)</label>
+                <input id="cbInitialInvestment" type="number" min="1" step="1000" />
+              </div>
+              <div class="form-group">
+                <label for="cbDuration">Project Duration (1–20 Yrs)</label>
+                <input id="cbDuration" type="number" min="1" max="20" step="1" />
+              </div>
+              <div class="form-group">
+                <label for="cbDiscountRate">Discount Rate / Hurdle (%) <span id="cbSyncWaccBadge" class="field-hint">Synced with WACC</span></label>
+                <input id="cbDiscountRate" type="number" min="0" max="200" step="0.05" />
+              </div>
+              <div class="form-group">
+                <label for="cbSalvageValue">Salvage Value <span class="field-hint">(Optional, Yr N)</span></label>
+                <input id="cbSalvageValue" type="number" min="0" step="1000" />
+              </div>
+              <div class="form-group">
+                <label for="cbAcceptablePayback">Acceptable Payback (Yrs)</label>
+                <input id="cbAcceptablePayback" type="number" min="0.5" max="20" step="0.5" />
+              </div>
+              <div class="form-group">
+                <label for="cbRequiredArr">Required ARR (%)</label>
+                <input id="cbRequiredArr" type="number" min="0" max="200" step="0.5" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Yearly Cash Flow Table -->
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Yearly Cash Flow Schedule</h2>
+                <p class="card-subtitle">Enter gross cash inflows and optional operating expenses for each year; PVs &amp; cumulative flows recalculate instantly.</p>
+              </div>
+              <button id="btnFillUniformCf" class="btn btn-sm btn-outline">
+                <i class="fa-solid fa-copy"></i> Copy Year 1 to All Years
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th class="num">Annual Cash Inflow</th>
+                    <th class="num">Operating Expenses</th>
+                    <th class="num">Salvage Value</th>
+                    <th class="num">Net Cash Flow</th>
+                    <th class="num">PV Factor</th>
+                    <th class="num">Present Value (PV)</th>
+                    <th class="num">Cumulative CF</th>
+                    <th class="num">Cumulative DCF</th>
+                  </tr>
+                </thead>
+                <tbody id="cbCashFlowBody"></tbody>
+                <tfoot id="cbCashFlowFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- 6 Capital Budgeting Metrics -->
+          <div class="kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));">
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">1. Payback Period</span>
+                <div class="kpi-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+              </div>
+              <div id="cbValPayback" class="kpi-value" style="font-size:1.18rem;">—</div>
+              <div class="kpi-meta"><span id="cbMetaPayback">—</span></div>
+              <span class="formula-chip">Yr before + (Unrecovered / CF)</span>
+            </div>
+
+            <div class="card kpi-card purple">
+              <div class="kpi-top">
+                <span class="kpi-label">2. Accounting Rate of Return</span>
+                <div class="kpi-icon"><i class="fa-solid fa-calculator"></i></div>
+              </div>
+              <div id="cbValArr" class="kpi-value">—</div>
+              <div class="kpi-meta"><span id="cbMetaArr">Straight-line dep.</span></div>
+              <span class="formula-chip">(Avg Profit / Avg Inv) × 100</span>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">3. Discounted Payback</span>
+                <div class="kpi-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+              </div>
+              <div id="cbValDiscPayback" class="kpi-value" style="font-size:1.18rem;">—</div>
+              <div class="kpi-meta"><span id="cbMetaDiscPayback">—</span></div>
+              <span class="formula-chip">Cumulative PV ≥ CF₀</span>
+            </div>
+
+            <div class="card kpi-card green">
+              <div class="kpi-top">
+                <span class="kpi-label">4. Net Present Value (NPV)</span>
+                <div class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+              </div>
+              <div id="cbValNpv" class="kpi-value">—</div>
+              <div class="kpi-meta"><span id="cbMetaNpv">Total PV: —</span></div>
+              <span class="formula-chip">Σ[CFt / (1+r)^t] − CF₀</span>
+            </div>
+
+            <div class="card kpi-card green">
+              <div class="kpi-top">
+                <span class="kpi-label">5. Internal Rate of Return</span>
+                <div class="kpi-icon"><i class="fa-solid fa-chart-line"></i></div>
+              </div>
+              <div id="cbValIrr" class="kpi-value">—</div>
+              <div class="kpi-meta"><span id="cbMetaIrr">Newton-Raphson / Bisection</span></div>
+              <span class="formula-chip">Rate r where NPV = 0</span>
+            </div>
+
+            <div class="card kpi-card amber">
+              <div class="kpi-top">
+                <span class="kpi-label">6. Profitability Index (PI)</span>
+                <div class="kpi-icon"><i class="fa-solid fa-scale-unbalanced"></i></div>
+              </div>
+              <div id="cbValPi" class="kpi-value">—</div>
+              <div class="kpi-meta"><span id="cbMetaPi">Accept if PI &gt; 1.00</span></div>
+              <span class="formula-chip">Total PV / Initial Inv.</span>
+            </div>
+          </div>
+
+          <!-- Project Feasibility Analysis -->
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Project Feasibility Analysis</h2>
+                <p class="card-subtitle">Multi-metric evaluation across discounted cash flow, liquidity recovery, and accounting profitability.</p>
+              </div>
+              <span id="cbFeasibilityBadge" class="badge badge-info">—</span>
+            </div>
+
+            <div id="cbFeasibilitySummary" class="alert-box info"></div>
+            <div id="cbConflictsBox" class="alert-box warning" style="display:none;"></div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Evaluation Metric</th>
+                    <th>Decision Criterion</th>
+                    <th class="num">Calculated Value</th>
+                    <th>Decision</th>
+                  </tr>
+                </thead>
+                <tbody id="cbFeasibilityTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Capital Budgeting Charts (5) -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Annual Cash Flow Chart</h3></div>
+              <div class="chart-box"><canvas id="cbAnnualCashFlowChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Discounted Cash Flow Chart</h3></div>
+              <div class="chart-box"><canvas id="cbDiscountedCashFlowChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">NPV Analysis</h3></div>
+              <div class="chart-box"><canvas id="cbNpvAnalysisChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Investment Recovery Chart</h3></div>
+              <div class="chart-box"><canvas id="cbInvestmentRecoveryChart"></canvas></div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header"><h3 class="card-title">Project Performance Summary (Rate Comparison)</h3></div>
+            <div class="chart-box"><canvas id="cbPerformanceSummaryChart"></canvas></div>
+          </div>
+
+          <!-- Student-Friendly Explanations -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Simple Guide to Capital Budgeting Measures</h2>
+                <p class="card-subtitle">Clear definitions &amp; assumptions for students and business owners.</p>
+              </div>
+            </div>
+            <div class="edu-grid">
+              <div class="edu-card">
+                <h4>Payback Period</h4>
+                <p>Measures how quickly a project recovers its initial cash outlay. Shorter payback reduces liquidity risk, though it ignores cash flows occurring after payback and the time value of money.</p>
+              </div>
+              <div class="edu-card">
+                <h4>Accounting Rate of Return (ARR)</h4>
+                <p>Compares average annual accounting profit (after straight-line depreciation) against average investment <code>(Initial Investment + Salvage Value) / 2</code>. Useful for financial statement profitability, though non-discounted.</p>
+              </div>
+              <div class="edu-card">
+                <h4>Discounted Payback Period</h4>
+                <p>Improves on simple payback by discounting future cash flows at the required rate of return before measuring recovery time.</p>
+              </div>
+              <div class="edu-card">
+                <h4>Net Present Value (NPV)</h4>
+                <p>Measures exact rupee wealth created today after discounting all future cash flows and subtracting the initial investment. An NPV &gt; 0 increases firm value.</p>
+              </div>
+              <div class="edu-card">
+                <h4>Internal Rate of Return (IRR)</h4>
+                <p>The compound annual return earned by the project where NPV equals zero. Accept if IRR exceeds your cost of capital (WACC), noting non-conventional cash flows can produce multiple IRRs.</p>
+              </div>
+              <div class="edu-card">
+                <h4>Profitability Index (PI)</h4>
+                <p>Shows present value generated per rupee invested (<code>PV / CF₀</code>). A PI &gt; 1.00 signals positive NPV and helps rank projects under capital rationing.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 4: MODULE 3 — WORKING CAPITAL ESTIMATION
+             ========================================================= -->
+        <section id="tab-working-capital" class="tab-panel">
+          <div class="page-header">
+            <div>
+              <h1>Module 3: Working Capital Estimation</h1>
+              <p>Estimate Gross &amp; Net Working Capital, Current Ratio, Holding Periods, and Cash Conversion Cycle.</p>
+            </div>
+          </div>
+
+          <div id="wcWarningsBox" class="alert-box warning" style="display:none;"></div>
+
+          <!-- Input Grids -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Current Assets</h2>
+                  <p class="card-subtitle">Short-term assets convertible to cash within one operating cycle.</p>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="wcRawMaterial">1. Raw Material Inventory</label>
+                  <input id="wcRawMaterial" type="number" min="0" step="1000" />
+                </div>
+                <div class="form-group">
+                  <label for="wcWip">2. Work-in-Progress (WIP)</label>
+                  <input id="wcWip" type="number" min="0" step="1000" />
+                </div>
+                <div class="form-group">
+                  <label for="wcFinishedGoods">3. Finished Goods Inventory</label>
+                  <input id="wcFinishedGoods" type="number" min="0" step="1000" />
+                </div>
+                <div class="form-group">
+                  <label for="wcReceivables">4. Trade Receivables / Credit Sales</label>
+                  <input id="wcReceivables" type="number" min="0" step="1000" />
+                </div>
+                <div class="form-group">
+                  <label for="wcCashBank">5. Cash and Bank Balance</label>
+                  <input id="wcCashBank" type="number" min="0" step="1000" />
+                </div>
+                <div class="form-group">
+                  <label for="wcOtherAssets">6. Other Current Assets</label>
+                  <input id="wcOtherAssets" type="number" min="0" step="1000" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Current Liabilities</h2>
+                  <p class="card-subtitle">Short-term obligations payable within 12 months.</p>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="wcTradePayables">1. Trade Payables / Suppliers</label>
+                  <input id="wcTradePayables" type="number" min="0" step="1000" />
+                </div>
+                <div class="form-group">
+                  <label for="wcOutstandingExp">2. Outstanding Expenses</label>
+                  <input id="wcOutstandingExp" type="number" min="0" step="1000" />
+                </div>
+                <div class="form-group">
+                  <label for="wcShortTermLoans">3. Short-Term Loans</label>
+                  <input id="wcShortTermLoans" type="number" min="0" step="1000" />
+                </div>
+                <div class="form-group">
+                  <label for="wcOtherLiab">4. Other Current Liabilities</label>
+                  <input id="wcOtherLiab" type="number" min="0" step="1000" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Operational Information (Cash Conversion Cycle Inputs)</h2>
+                <p class="card-subtitle">Annual activity flows and average balances used to compute holding, collection, and payment days.</p>
+              </div>
+              <button id="btnSyncWcAverages" class="btn btn-sm btn-outline">
+                <i class="fa-solid fa-rotate"></i> Copy Averages from Current Assets/Payables
+              </button>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="wcOpRmCons">Annual Raw Material Consumption</label>
+                <input id="wcOpRmCons" type="number" min="0" step="1000" />
+              </div>
+              <div class="form-group">
+                <label for="wcOpProdCost">Annual Production Cost</label>
+                <input id="wcOpProdCost" type="number" min="0" step="1000" />
+              </div>
+              <div class="form-group">
+                <label for="wcOpCogs">Annual Cost of Goods Sold</label>
+                <input id="wcOpCogs" type="number" min="0" step="1000" />
+              </div>
+              <div class="form-group">
+                <label for="wcOpCreditSales">Annual Credit Sales</label>
+                <input id="wcOpCreditSales" type="number" min="0" step="1000" />
+              </div>
+              <div class="form-group">
+                <label for="wcOpCreditPurchases">Annual Credit Purchases</label>
+                <input id="wcOpCreditPurchases" type="number" min="0" step="1000" />
+              </div>
+              <div class="form-group">
+                <label for="wcOpAvgRm">Average Raw Material Inventory</label>
+                <input id="wcOpAvgRm" type="number" min="0" step="1000" />
+              </div>
+              <div class="form-group">
+                <label for="wcOpAvgWip">Average WIP Inventory</label>
+                <input id="wcOpAvgWip" type="number" min="0" step="1000" />
+              </div>
+              <div class="form-group">
+                <label for="wcOpAvgFg">Average Finished Goods Inventory</label>
+                <input id="wcOpAvgFg" type="number" min="0" step="1000" />
+              </div>
+              <div class="form-group">
+                <label for="wcOpAvgRec">Average Trade Receivables</label>
+                <input id="wcOpAvgRec" type="number" min="0" step="1000" />
+              </div>
+              <div class="form-group">
+                <label for="wcOpAvgPay">Average Trade Payables</label>
+                <input id="wcOpAvgPay" type="number" min="0" step="1000" />
+              </div>
+              <div class="form-group">
+                <label for="wcOpDays">Number of Operating Days</label>
+                <input id="wcOpDays" type="number" min="1" max="366" step="1" value="365" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Working Capital Results KPIs -->
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">1. Gross Working Capital</span>
+                <div class="kpi-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+              </div>
+              <div id="wcValGross" class="kpi-value">—</div>
+              <span class="formula-chip">Total Current Assets</span>
+            </div>
+            <div class="card kpi-card green">
+              <div class="kpi-top">
+                <span class="kpi-label">2. Net Working Capital</span>
+                <div class="kpi-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+              </div>
+              <div id="wcValNet" class="kpi-value">—</div>
+              <span class="formula-chip">Current Assets − Current Liabilities</span>
+            </div>
+            <div class="card kpi-card purple">
+              <div class="kpi-top">
+                <span class="kpi-label">3. Current Ratio</span>
+                <div class="kpi-icon"><i class="fa-solid fa-gauge-high"></i></div>
+              </div>
+              <div id="wcValRatio" class="kpi-value">—</div>
+              <div class="kpi-meta"><span id="wcMetaRatio">—</span></div>
+              <span class="formula-chip">Current Assets / Current Liabilities</span>
+            </div>
+            <div class="card kpi-card amber">
+              <div class="kpi-top">
+                <span class="kpi-label">4. Inventory Holding Period</span>
+                <div class="kpi-icon"><i class="fa-solid fa-warehouse"></i></div>
+              </div>
+              <div id="wcValInvDays" class="kpi-value">—</div>
+              <div class="kpi-meta"><span id="wcMetaInvBreakdown">RM + WIP + FG</span></div>
+              <span class="formula-chip">RM + WIP + FG Days</span>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">5. Debtors Collection</span>
+                <div class="kpi-icon"><i class="fa-solid fa-file-invoice"></i></div>
+              </div>
+              <div id="wcValDebDays" class="kpi-value">—</div>
+              <span class="formula-chip">(Avg Rec / Credit Sales) × Days</span>
+            </div>
+            <div class="card kpi-card green">
+              <div class="kpi-top">
+                <span class="kpi-label">6. Creditors Payment</span>
+                <div class="kpi-icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+              </div>
+              <div id="wcValCredDays" class="kpi-value">—</div>
+              <span class="formula-chip">(Avg Pay / Credit Purch) × Days</span>
+            </div>
+            <div class="card kpi-card purple">
+              <div class="kpi-top">
+                <span class="kpi-label">7. Cash Conversion Cycle</span>
+                <div class="kpi-icon"><i class="fa-solid fa-repeat"></i></div>
+              </div>
+              <div id="wcValCcc" class="kpi-value">—</div>
+              <span class="formula-chip">Inventory + Debtors − Creditors</span>
+            </div>
+          </div>
+
+          <!-- Customized Recommendations -->
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Customized Working Capital Recommendations</h2>
+                <p class="card-subtitle">Tailored diagnostic actions based on your exact liquidity ratios and cycle days.</p>
+              </div>
+            </div>
+            <div id="wcRecommendationsList" class="rec-list"></div>
+          </div>
+
+          <!-- Working Capital Charts (4) -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Current Assets vs Current Liabilities</h3></div>
+              <div class="chart-box"><canvas id="wcAssetsVsLiabilitiesChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Inventory Distribution</h3></div>
+              <div class="chart-box"><canvas id="wcInventoryDistChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Cash Conversion Cycle (Days)</h3></div>
+              <div class="chart-box"><canvas id="wcCccChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Working Capital Composition</h3></div>
+              <div class="chart-box"><canvas id="wcCompositionChart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 5: BUSINESS SUSTAINABILITY
+             ========================================================= -->
+        <section id="tab-sustainability" class="tab-panel">
+          <div class="page-header">
+            <div>
+              <h1>Business Sustainability Self-Assessment</h1>
+              <p>Evaluate financial resilience, environmental efficiency, and responsible governance practices.</p>
+            </div>
+          </div>
+
+          <div class="alert-box info">
+            <strong>Important Disclaimer:</strong> This module provides an internal <strong>self-assessment</strong> score based on your checklist responses and financial indicators. It is <strong>not</strong> a certified ESG rating or regulatory audit.
+          </div>
+
+          <!-- Sustainability Score & Pillar Breakdown -->
+          <div class="grid-asymmetric">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Sustainability Self-Assessment Score</h2>
+                  <p class="card-subtitle">Weighted readiness across Financial, Environmental, and Responsible Practice pillars.</p>
+                </div>
+                <span id="sustTierBadge" class="badge badge-info">—</span>
+              </div>
+              <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:10px;">
+                <span id="sustScoreValue" style="font-size:2.3rem; font-weight:800;">0%</span>
+                <span id="sustCompletedText" style="color:var(--text-muted); font-size:0.9rem;">0 / 16 actions completed</span>
+              </div>
+              <div class="progress-bar-track"><div id="sustScoreBar" class="progress-bar-fill" style="width:0%;"></div></div>
+              <div id="sustPillarBreakdown" class="form-grid" style="margin-top:18px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Financial &amp; Priority Recommendations</h2>
+                  <p class="card-subtitle">Insights linked to your live WACC, NPV, and Working Capital health.</p>
+                </div>
+              </div>
+              <div id="sustInsightsList" class="rec-list"></div>
+            </div>
+          </div>
+
+          <!-- Interactive 3-Pillar Checklist -->
+          <div id="sustChecklistContainer" class="grid-3"></div>
+        </section>
+
+        <!-- =========================================================
+             TAB 6: SAVED PROJECTS
+             ========================================================= -->
+        <section id="tab-projects" class="tab-panel">
+          <div class="page-header">
+            <div>
+              <h1>Saved Financial Projects</h1>
+              <p>Create, load, duplicate, or manage multiple startup and SME financial plans in LocalStorage.</p>
+            </div>
+            <div class="header-actions">
+              <button id="btnNewProject" class="btn btn-primary">
+                <i class="fa-solid fa-plus"></i> New Blank Project
+              </button>
+              <button id="btnResetAllProjects" class="btn btn-danger">
+                <i class="fa-solid fa-rotate-left"></i> Reset to Demo Defaults
+              </button>
+            </div>
+          </div>
+
+          <div id="savedProjectsGrid" class="project-cards-grid"></div>
+        </section>
+
+        <!-- =========================================================
+             TAB 7: REPORTS & EXPORT
+             ========================================================= -->
+        <section id="tab-reports" class="tab-panel">
+          <div class="page-header no-print">
+            <div>
+              <h1>Reports &amp; Export</h1>
+              <p>Complete 13-section executive financial analysis report ready for PDF, Excel CSV, or print.</p>
+            </div>
+            <div class="header-actions">
+              <button id="btnExportPDF" class="btn btn-primary">
+                <i class="fa-solid fa-file-pdf"></i> Download PDF
+              </button>
+              <button id="btnExportCSV" class="btn btn-cyan">
+                <i class="fa-solid fa-file-csv"></i> Download Excel CSV
+              </button>
+              <button id="btnPrintReport" class="btn btn-outline">
+                <i class="fa-solid fa-print"></i> Print Report
+              </button>
+            </div>
+          </div>
+
+          <div id="reportPreviewContainer"></div>
+        </section>
+
+        <!-- =========================================================
+             TAB 8: SETTINGS
+             ========================================================= -->
+        <section id="tab-settings" class="tab-panel">
+          <div class="page-header">
+            <div>
+              <h1>Application Settings</h1>
+              <p>Configure default currency, number formatting, theme, user profile, and backup options.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Display &amp; Calculation Preferences</h2>
+                  <p class="card-subtitle">Saved automatically to LocalStorage.</p>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="setTheme">Theme Mode</label>
+                  <select id="setTheme">
+                    <option value="dark">Dark Mode (Default)</option>
+                    <option value="light">Light Mode</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="setCurrency">Default Currency</label>
+                  <select id="setCurrency">
+                    <option value="INR">Indian Rupee (₹)</option>
+                    <option value="USD">US Dollar ($)</option>
+                    <option value="EUR">Euro (€)</option>
+                    <option value="GBP">British Pound (£)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="setNumberFormat">Number Grouping</label>
+                  <select id="setNumberFormat">
+                    <option value="IN">Indian System (10,00,000)</option>
+                    <option value="INTL">International (1,000,000)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="setUserName">Analyst / User Name</label>
+                  <input id="setUserName" type="text" />
+                </div>
+                <div class="form-group">
+                  <label for="setUserRole">Role / Title</label>
+                  <input id="setUserRole" type="text" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Data Backup &amp; Reset</h2>
+                  <p class="card-subtitle">Export all saved projects as JSON or reset calculations.</p>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <button id="btnExportBackupJson" class="btn btn-outline">
+                  <i class="fa-solid fa-download"></i> Export All Projects (JSON Backup)
+                </button>
+                <label class="btn btn-outline" style="cursor:pointer;">
+                  <i class="fa-solid fa-upload"></i> Import Projects JSON
+                  <input id="inputImportJson" type="file" accept=".json" style="display:none;" />
+                </label>
+                <button id="btnSettingsReset" class="btn btn-danger">
+                  <i class="fa-solid fa-trash-can"></i> Reset All Projects &amp; Calculations
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <footer class="app-footer no-print">
+        <span class="footer-label">Made by:</span>
+        <span class="footer-authors">1) Onkar Khatake &nbsp;&bull;&nbsp; 2) Sanket Mengale &nbsp;&bull;&nbsp; 3) RohitGore</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- External Libraries (CDNs) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- Modular Application Scripts -->
+  <script src="js/utils.js"></script>
+  <script src="js/cost-of-capital.js"></script>
+  <script src="js/capital-budgeting.js"></script>
+  <script src="js/working-capital.js"></script>
+  <script src="js/sustainability.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
